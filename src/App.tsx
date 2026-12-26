@@ -1,16 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { alphabet, Style, STYLES } from './glyphs';
+import { LANGUAGES } from './languages';
+import { encode, textAlphabet } from './unicode';
 import { drawKey, drawMessage, Surface, SURFACES } from './draw';
 
 export default function App() {
   const [text, setText] = useState('The door opens at dusk');
-  const [seed, setSeed] = useState('ironhold');
+  const [seed, setSeed] = useState('Dwarvish');
   const [style, setStyle] = useState<Style>('dwarven');
   const [surface, setSurface] = useState<Surface>('parchment');
   const [showKey, setShowKey] = useState(false);
   const [status, setStatus] = useState('');
   const canvas = useRef<HTMLCanvasElement>(null);
   const glyphs = useMemo(() => alphabet(seed, style), [seed, style]);
+
+  const letters = useMemo(() => textAlphabet(seed, style), [seed, style]);
+  const encoded = encode(text, letters);
+  const textKey = [...letters].map(([l, g]) => `${l.toUpperCase()} = ${g}`).join('\n');
+
+  const copyText = async (value: string, done: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setStatus(done);
+    } catch {
+      setStatus('This browser could not copy. Select the text and copy it yourself.');
+    }
+  };
 
   useEffect(() => {
     if (showKey) drawKey(canvas.current!, glyphs, surface);
@@ -49,7 +64,18 @@ export default function App() {
       </div>
       <p aria-live="polite">{status}</p>
       <label>Message<textarea rows={3} maxLength={600} value={text} onChange={(e) => setText(e.target.value)} /></label>
+      <label>Discord text<textarea rows={3} readOnly value={encoded} /></label>
+      <div className="actions">
+        <button onClick={() => copyText(encoded, 'Text copied. Paste it into Discord.')}>Copy text</button>
+        <button onClick={() => copyText(textKey, 'Text key copied.')}>Copy text key</button>
+      </div>
       <div className="row">
+        <label>Language
+          <select value={LANGUAGES[seed] === style ? seed : ''} onChange={(e) => { setSeed(e.target.value); setStyle(LANGUAGES[e.target.value]); }}>
+            <option value="" disabled>Custom</option>
+            {Object.keys(LANGUAGES).map((name) => <option key={name}>{name}</option>)}
+          </select>
+        </label>
         <label>Script
           <select value={style} onChange={(e) => setStyle(e.target.value as Style)}>
             {Object.entries(STYLES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
