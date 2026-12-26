@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { alphabet, Style, STYLES } from './glyphs';
-import { LANGUAGES } from './languages';
 import { encode, textAlphabet } from './unicode';
 import { drawKey, drawMessage, Surface, SURFACES } from './draw';
 
 export default function App() {
   const [text, setText] = useState('The door opens at dusk');
-  const [seed, setSeed] = useState('Dwarvish');
-  const [style, setStyle] = useState<Style>('dwarven');
+  const [seed, setSeed] = useState('ironhold');
+  const [style, setStyle] = useState<Style>('dwarvish');
   const [surface, setSurface] = useState<Surface>('parchment');
   const [showKey, setShowKey] = useState(false);
   const [status, setStatus] = useState('');
@@ -70,12 +69,6 @@ export default function App() {
         <button onClick={() => copyText(textKey, 'Text key copied.')}>Copy text key</button>
       </div>
       <div className="row">
-        <label>Language
-          <select value={LANGUAGES[seed] === style ? seed : ''} onChange={(e) => { setSeed(e.target.value); setStyle(LANGUAGES[e.target.value]); }}>
-            <option value="" disabled>Custom</option>
-            {Object.keys(LANGUAGES).map((name) => <option key={name}>{name}</option>)}
-          </select>
-        </label>
         <label>Script
           <select value={style} onChange={(e) => setStyle(e.target.value as Style)}>
             {Object.entries(STYLES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
